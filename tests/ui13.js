@@ -126,8 +126,8 @@ const strandCount = (p) => p.evaluate(() => window.__types.filter(t => MG.Questi
   await trace(p); await H.startMission(p, 0); await H.playMission(p);
   types = await p.evaluate(() => window.__types);
   ok('N19', 'נתיב שההורה פתח משתתף במשימה גם ברמה 1', (await strandCount(p)) === 3, types.join());
-  await p.locator('.nav-btn[data-go="home"]').click(); await p.waitForTimeout(300);
-  ok('N20', 'מסך הבית מציג את השלב בכפל', /כפל וחילוק: שלב \d/.test(await p.locator('#home-tip').textContent()), await p.locator('#home-tip').textContent());
+  await H.openParent(p);
+  ok('N20', 'מסך ההורים מציג את השלב בכפל', /כפל וחילוק \(שלב 1–/.test(await p.locator('#parent-stats').textContent()), await p.locator('#parent-stats').textContent());
   await p.close();
 
   // ---------- איפוס ----------
@@ -200,8 +200,7 @@ const strandCount = (p) => p.evaluate(() => window.__types.filter(t => MG.Questi
   await p.locator('#level-pickers .level-row').nth(1).locator('.level-toggle').click(); await p.waitForTimeout(250);
   ok('N51', 'לחיצה מסתירה את הנושא', await p.evaluate(() => MG.Storage.get().parent.hidden.mult === true));
   ok('N52', 'השורה מציינת שהנושא מוסתר', /הנושא מוסתר/.test(await p.locator('#level-pickers').textContent()));
-  await p.locator('.nav-btn[data-go="home"]').click(); await p.waitForTimeout(250);
-  ok('N53', 'הנושא המוסתר לא מוצג במסך הבית', !/כפל וחילוק/.test(await p.locator('#home-tip').textContent()), await p.locator('#home-tip').textContent());
+  ok('N53', 'הנושא המוסתר לא מוצג בסטטיסטיקה', !/כפל וחילוק \(שלב/.test(await p.locator('#parent-stats').textContent()), await p.locator('#parent-stats').textContent());
   await trace(p); await H.startMission(p, 0); await H.playMission(p);
   types = await p.evaluate(() => window.__types);
   ok('N54', 'נושא מוסתר לא מופיע במשימה (ונושא פתוח אחר כן)', types.length === 8 && (await strandCount(p)) === 0 &&

@@ -40,6 +40,22 @@ body::before{ /* עננים רכים ברקע */
 
 #app{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column}
 
+/* ============ פס מצב בדיקות ============ */
+:root{--testbar-h:0px}
+body.test-mode{--testbar-h:32px}
+.testbar{
+  position:sticky;top:0;z-index:50;height:32px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  background:#c62828;color:#fff;font-weight:600;font-size:.9rem;
+  padding:0 10px;white-space:nowrap;overflow:hidden;
+}
+.testbar[hidden]{display:none}
+.testbar-exit{
+  font-family:var(--font);font-size:.85rem;font-weight:600;color:#c62828;
+  background:#fff;border:none;border-radius:999px;padding:2px 12px;cursor:pointer;
+}
+body.test-mode .topbar{top:var(--testbar-h)}
+
 /* ============ סרגל עליון ============ */
 .topbar{
   position:sticky;top:0;z-index:40;
@@ -60,6 +76,8 @@ body::before{ /* עננים רכים ברקע */
 }
 .chip-ico{font-size:1.15rem;line-height:1}
 .chip-avatar{padding:2px;border-radius:50%;cursor:pointer;background:var(--sun);border-color:#fff}
+/* מעט מעל 1em, כדי שהציור ייראה בגודל של שאר האימוג'י */
+.face-svg{width:1.1em;height:1.1em;margin:-.05em;display:block}
 .chip-face{font-size:1.7rem;line-height:1;display:block;width:42px;height:42px;display:grid;place-items:center}
 .chip-icon{cursor:pointer;font-size:1.2rem;padding:8px 12px}
 /* שעון הזמן אינו קבוע על המסך: הוא מציץ לרגע אחת לדקה ונעלם בעדינות.
@@ -112,6 +130,14 @@ button.chip:active{transform:translateY(2px)}
 .btn-small{font-size:1rem;padding:10px 16px}
 .btn-danger{background:#ffdede;color:#8a2b2b}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+/* 16px לפחות: אחרת iOS מגדיל את הדף כשהתיבה מקבלת מיקוד */
+.backup-code{
+  width:100%;box-sizing:border-box;min-height:84px;resize:vertical;margin-top:6px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.4;
+  direction:ltr;text-align:left;word-break:break-all;
+  border:3px solid #fff;border-radius:var(--r-md);padding:10px;background:#fff;color:var(--ink);
+  box-shadow:0 3px 0 rgba(59,42,90,.1);
+}
 .btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
 
 /* ============ בית / מפת עולמות ============ */
@@ -151,10 +177,6 @@ button.chip:active{transform:translateY(2px)}
 .world .lock{position:absolute;inset-inline-end:14px;top:14px;font-size:1.6rem}
 .world-progress{height:10px;background:#ffffff55;border-radius:99px;margin-top:8px;overflow:hidden}
 .world-progress i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .4s ease}
-.home-tip{
-  margin-top:16px;text-align:center;color:var(--ink-soft);
-  background:#ffffffa8;border-radius:var(--r-md);padding:12px;font-size:1rem;
-}
 
 /* ============ דמות ============ */
 .avatar-preview{display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -520,7 +542,6 @@ button.chip:active{transform:translateY(2px)}
   .world-name{font-size:1.75rem}
   .world-sub{font-size:1.1rem}
   .world-stars{font-size:1.3rem}
-  .home-tip{font-size:1.2rem;padding:16px}
 
   /* מסך המשחק */
   .track{height:58px}

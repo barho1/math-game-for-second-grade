@@ -23,6 +23,12 @@
 
 <div id="app">
 
+  <!-- ===== פס מצב בדיקות: מוצג רק כשפרופיל הבדיקות פעיל ===== -->
+  <div class="testbar" id="testbar" hidden>
+    <span>🧪 מצב בדיקות – ההתקדמות של הילדה לא מושפעת</span>
+    <button class="testbar-exit" id="testbar-exit">יציאה</button>
+  </div>
+
   <!-- ===== סרגל עליון ===== -->
   <header class="topbar" id="topbar">
     <button class="chip chip-avatar" id="chip-avatar" title="הדמות שלי">
@@ -61,7 +67,6 @@
         </div>
       </div>
       <div class="worlds" id="worlds"></div>
-      <div class="home-tip" id="home-tip"></div>
     </section>
 
     <!-- בחירת דמות -->
@@ -181,6 +186,42 @@
           </div>
         </div>
 
+        <div class="card" id="backup-card">
+          <h3 class="sub-title">גיבוי והעברת התקדמות</h3>
+          <p class="screen-note">ההתקדמות נשמרת בדפדפן של המכשיר הזה בלבד. באייפד, אפליקציה שהותקנה על המסך
+            הראשי שומרת בנפרד מ-Safari, ולכן התקדמות שנשמרה באחד לא מופיעה בשני.
+            להעברה: במקום שיש בו התקדמות לוחצים "יצירת קוד", מעתיקים את הקוד, ובמקום השני מדביקים אותו
+            בתיבה ולוחצים "שחזור".</p>
+          <textarea class="backup-code" id="backup-code" rows="4" dir="ltr" spellcheck="false"
+            autocomplete="off" autocapitalize="off" autocorrect="off"
+            aria-label="קוד גיבוי" placeholder="כאן יופיע הקוד. אפשר גם להדביק כאן קוד לשחזור."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-small" id="backup-copy">📋 יצירת קוד והעתקה</button>
+            <button class="btn btn-small" id="backup-restore">↩ שחזור מהקוד</button>
+          </div>
+          <p class="screen-note" id="backup-note" role="status" aria-live="polite"></p>
+        <div class="card" id="test-card">
+          <h3 class="sub-title">🧪 מצב בדיקות</h3>
+          <p class="screen-note" id="test-note"></p>
+          <div class="btn-row" id="test-enter-row">
+            <button class="btn btn-small" id="test-enter">מעבר למצב בדיקות</button>
+          </div>
+          <div id="test-tools" hidden>
+            <div class="btn-row">
+              <button class="btn btn-small" id="test-stars">‎+50 ⭐</button>
+              <button class="btn btn-small" id="test-coins">‎+100 🪙</button>
+              <button class="btn btn-small" id="test-near-end">הטיימר: 10 שניות לסוף</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-small" id="test-copy">העתקת ההתקדמות של הילדה לכאן</button>
+              <button class="btn btn-small btn-danger" id="test-reset">איפוס פרופיל הבדיקות</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-small btn-primary" id="test-exit">יציאה למשחק של הילדה</button>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <h3 class="sub-title">אפשרויות נוספות</h3>
           <div class="btn-row">
@@ -225,6 +266,7 @@
 <div id="modal-root"></div>
 
 <script src="js/storage.js"></script>
+<script src="js/avatars.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/speech.js"></script>
 <script src="js/questions.js"></script>

@@ -5,7 +5,7 @@
   'use strict';
 
   var S = MG.Storage, Q = MG.Questions, R = MG.Rewards, T = MG.Timer, A = MG.Audio;
-  var Sp = MG.Speech, H = MG.Help;
+  var Sp = MG.Speech, H = MG.Help, Av = MG.Avatars;
 
   /* ---------- כלי עזר קטנים ---------- */
   function $(id) { return document.getElementById(id); }
@@ -104,7 +104,7 @@
     var s = S.get();
     $('stat-stars').textContent = s.progress.stars;
     $('stat-coins').textContent = s.progress.coins;
-    $('chip-face').textContent = s.player.face;
+    Av.set($('chip-face'), s.player.face);
     $('chip-avatar').style.background = s.player.color;
     $('btn-sound').textContent = s.settings.sound ? '🔊' : '🔇';
     $('btn-sound').title = s.settings.sound ? 'להשתיק הכול' : 'להחזיר את הקול';
@@ -127,8 +127,8 @@
     $('chip-time').classList.toggle('is-low', remaining <= 120);
 
     var bucket = Math.ceil(remaining / 60);
-    if (clock.lastBucket === null) peekClock(3500);           // הצצה אחת בהתחלה
-    else if (bucket !== clock.lastBucket && remaining > 0) peekClock(3000);
+    // ההצצה הראשונה נעשית בכניסה לשלב (startMission), כשהזמן מתחיל לרוץ
+    if (clock.lastBucket !== null && bucket !== clock.lastBucket && remaining > 0) peekClock(3000);
     clock.lastBucket = bucket;
 
     // אם ההורה הוסיף זמן – מבטלים את מצב "התרגיל האחרון"
@@ -154,8 +154,8 @@
     qsa('.nav-btn').forEach(function (b) { b.classList.toggle('is-active', b.dataset.go === name); });
     $('bottombar').classList.toggle('hidden', name === 'play');
 
-    // הזמן אינו נספר באזור ההורים ובמסך סיום היום
-    T.setCountable(name !== 'parent' && name !== 'timeup');
+    // הזמן נספר רק בתוך שלב
+    T.setCountable(name === 'play');
 
     if (name === 'home') renderHome();
     if (name === 'avatar') renderAvatar();
@@ -170,7 +170,7 @@
   /* ---------- מסך הבית: מפת העולמות ---------- */
   function renderHome() {
     var s = S.get();
-    $('hello-face').textContent = s.player.face;
+    Av.set($('hello-face'), s.player.face);
     $('hello-title').textContent = s.player.name ? 'שלום, ' + s.player.name + '!' : 'שלום!';
     $('hello-sub').textContent = 'לאן נצא היום?';
 
@@ -189,7 +189,8 @@
         '<span class="world-info">' +
           '<span class="world-name">' + w.name + (wp.done ? ' ✔' : '') + '</span>' +
           '<span class="world-sub">' + (unlocked ? w.sub : 'צריך ' + w.need + ' כוכבים כדי לפתוח') + '</span>' +
-          '<span class="world-stars">⭐ ' + wp.stars + ' / ' + maxStars + '</span>' +
+          // dir=ltr: בדף RTL הסדר היה מתהפך ל"15 / 12" במקום "12 / 15"
+          '<span class="world-stars"><bdi dir="ltr">' + wp.stars + ' / ' + maxStars + ' ⭐</bdi></span>' +
           '<span class="world-progress"><i style="width:' + pct + '%"></i></span>' +
         '</span>' +
         (unlocked ? '' : '<span class="lock">🔒</span>');
@@ -204,12 +205,6 @@
       };
       wrap.appendChild(btn);
     });
-
-    var multNote = openStrands().filter(function (k) { return k !== 'core'; }).map(function (k) {
-      return ' · ' + Q.STRANDS[k].label + ': שלב <b>' + stageOf(k) + '</b>';
-    }).join('');
-    $('home-tip').innerHTML = 'רמה נוכחית: <b>' + LEVEL_NAMES[s.progress.level] + '</b>' + multNote + ' · ' +
-      (s.progress.missions ? 'כבר השלמת ' + s.progress.missions + ' משימות. ממשיכים!' : 'בחרו עולם ויוצאים לדרך!');
   }
 
   function chooseMissionType(w) {
@@ -229,11 +224,11 @@
   }
 
   /* ---------- מסך הדמות ---------- */
-  var FACES = ['🦊', '🐼', '🐨', '🦄', '🐯', '🐵', '🐧', '🐢', '🐰', '🐻', '🦁', '🐸'];
+  var FACES = ['🦊', '🐼', '🐨', '🦄', '🐯', '🐵', '🐧', '🐢', '🐰', '🐻', '🦁', '🐸', '🦫', 'capybara'];
 
   function renderAvatar() {
     var s = S.get();
-    $('avatar-face').textContent = s.player.face;
+    Av.set($('avatar-face'), s.player.face);
     $('avatar-hat').textContent = s.player.hat || '';
     $('avatar-big').style.background = s.player.color;
     $('name-input').value = s.player.name;
@@ -242,7 +237,7 @@
     FACES.forEach(function (f) {
       var b = document.createElement('button');
       b.className = 'pick' + (s.player.face === f ? ' is-on' : '');
-      b.textContent = f;
+      b.innerHTML = Av.html(f);
       b.onclick = function () { A.click(); s.player.face = f; S.save(); renderAvatar(); renderHeader(); };
       fr.appendChild(b);
     });
@@ -279,9 +274,6 @@
   }
 
   /* ---------- נתיבים ורמות ---------- */
-  var LEVEL_NAMES = { 1: 'מתחילים', 2: 'מתקדמים', 3: 'אלופים', 4: 'סופר-אלופים', 5: 'אשפי חשבון',
-                      6: 'חוקרי חשבון', 7: 'מומחי חשבון', 8: 'מלכי החשבון' };
-
   /* הרמה (ליבה) או השלב (נתיב נושא) הנוכחיים של הילד/ה */
   function stageOf(strand) {
     var p = S.get().progress;
@@ -316,6 +308,7 @@
     };
     buildTrack(count);
     go('play');
+    peekClock(3500);                                          // הצצה אחת בתחילת השלב
     nextQuestion();
   }
 
@@ -330,7 +323,7 @@
     var walker = document.createElement('div');
     walker.className = 'track-walker';
     walker.id = 'walker';
-    walker.textContent = S.get().player.face;
+    Av.set(walker, S.get().player.face);
     t.appendChild(walker);
     updateTrack();
   }
@@ -697,7 +690,7 @@
 
     $('screen-result').innerHTML =
       '<div class="result-box">' +
-        '<div class="result-face">' + s.player.face + '</div>' +
+        '<div class="result-face">' + Av.html(s.player.face) + '</div>' +
         '<h2 class="result-title">' + (mission.isBonus ? 'אתגר הכוכב הושלם!' : 'משימה הושלמה!') + '</h2>' +
         '<div class="result-stars">' + starsHtml + '</div>' +
         '<div class="result-line">פתרת נכון ' + mission.correct + ' מתוך ' + mission.total + '</div>' +
@@ -848,6 +841,7 @@
       byType;
 
     renderLevelPickers();
+    renderTestCard();
 
     $('gate-state-note').textContent = 'שאלת הכניסה כרגע: ' + (s.parent.gateEnabled ? 'פעילה' : 'כבויה');
 
@@ -866,6 +860,23 @@
         (s.settings.sound === false
           ? ' שימו לב: כרגע המשחק מושתק לגמרי מכפתור הרמקול שבסרגל העליון, ולכן גם ההקראה שקטה.'
           : ' כפתור הרמקול שבסרגל העליון משתיק את הכול יחד, והמתגים כאן נשמרים.');
+  }
+
+  /* כרטיס מצב הבדיקות: בפרופיל הילדה – כפתור כניסה. בפרופיל הבדיקות – כלי בדיקה ויציאה. */
+  function renderTestCard() {
+    var test = S.isTestMode();
+    $('test-enter-row').hidden = test;
+    $('reset-all').hidden = test;   // בפרופיל הבדיקות יש כפתור איפוס משלו
+    $('test-tools').hidden = !test;
+    $('test-note').textContent = test
+      ? 'פרופיל הבדיקות פעיל: כל מה שנעשה עכשיו נשמר בנפרד, וההתקדמות של הילדה לא משתנה.'
+      : 'פרופיל נפרד לבדיקות פונקציונליות, בלי לפגוע בהתקדמות ובנתונים של הילדה. נסגר אוטומטית עם סגירת האפליקציה.';
+  }
+
+  function leaveTestMode() {
+    S.setTestMode(false);
+    // ניווט לכתובת בלי ?test=1, אחרת הטעינה מחדש הייתה מחזירה למצב בדיקות
+    window.location.replace(window.location.pathname + window.location.hash);
   }
 
   /* בורר רמת פתיחה: שורה לליבה ושורה לכל נתיב נושא רשום. נתיב שההורה מגדיר נפתח מיד. */
@@ -1016,7 +1027,93 @@
         ]
       });
     });
+    on($('test-enter'), 'click', function () {
+      A.click();
+      if (S.setTestMode(true)) window.location.reload();
+      else toast('לא ניתן להפעיל מצב בדיקות בדפדפן הזה');
+    });
+    on($('test-exit'), 'click', function () { A.click(); leaveTestMode(); });
+    on($('testbar-exit'), 'click', function () { A.click(); leaveTestMode(); });
+    on($('test-stars'), 'click', function () { S.addStars(50); renderHeader(); toast('נוספו 50 כוכבים'); });
+    on($('test-coins'), 'click', function () { S.addCoins(100); renderHeader(); toast('נוספו 100 מטבעות'); });
+    on($('test-near-end'), 'click', function () { T.setRemainingSec(10); renderParent(); toast('נשארו 10 שניות משחק להיום'); });
+    on($('test-copy'), 'click', function () {
+      modal({
+        emoji: '📋', title: 'להעתיק את ההתקדמות של הילדה?',
+        body: 'פרופיל הבדיקות יוחלף בעותק של ההתקדמות שלה. ההעתקה חד-כיוונית, ושלה לא משתנה.',
+        buttons: [
+          { text: 'ביטול', fn: function () { } },
+          { text: 'כן, להעתיק', primary: false, fn: function () {
+              if (S.copyMainToTest()) { adaptive = newAdaptive(); ui.parentUnlocked = false; renderHeader(); go('home'); toast('ההתקדמות הועתקה לפרופיל הבדיקות'); }
+              else toast('אין התקדמות להעתיק');
+            } }
+        ]
+      });
+    });
+    on($('test-reset'), 'click', function () {
+      modal({
+        emoji: '⚠️', title: 'לאפס את פרופיל הבדיקות?',
+        body: 'רק פרופיל הבדיקות יתאפס, והוא יתחיל כמשחק חדש. ההתקדמות של הילדה לא נוגעת.',
+        buttons: [
+          { text: 'ביטול', fn: function () { } },
+          { text: 'כן, לאפס', primary: false, fn: function () {
+              S.reset(); ui.parentUnlocked = false; adaptive = newAdaptive();
+              renderHeader(); go('home'); toast('פרופיל הבדיקות אופס');
+            } }
+        ]
+      });
+    });
     on($('timeup-parent'), 'click', function () { A.click(); go('parent'); });
+
+    /* ----- גיבוי והעברת התקדמות ----- */
+    var BACKUP_ERRORS = {
+      format: 'זה לא נראה כמו קוד גיבוי של המשחק. בדקו שהעתקתם את כל הקוד.',
+      version: 'הקוד נוצר בגרסה אחרת של המשחק ולא ניתן לקרוא אותו כאן.',
+      checksum: 'הקוד נחתך או השתנה בהעתקה. העתיקו אותו שוב, במלואו.',
+      data: 'הקוד פגום ולא ניתן לשחזר ממנו.'
+    };
+    function backupNote(msg) { $('backup-note').textContent = msg || ''; }
+
+    on($('backup-copy'), 'click', function () {
+      A.click();
+      var ta = $('backup-code'), code = S.exportCode();
+      ta.value = code;
+      ta.focus(); ta.select(); ta.scrollTop = 0;   // מסמנים הכול, ומציגים את תחילת הקוד
+      var done = function () { backupNote('הקוד הועתק. אפשר להדביק אותו בכל מקום, ובמכשיר השני בתיבה הזו.'); toast('הקוד הועתק ✓'); };
+      var manual = function () { backupNote('הקוד מסומן בתיבה. אם הוא לא הועתק לבד, העתיקו אותו ידנית (לחיצה ארוכה ואז "העתק").'); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, manual);
+        else if (document.execCommand && document.execCommand('copy')) done();
+        else manual();
+      } catch (e) { manual(); }
+    });
+
+    on($('backup-restore'), 'click', function () {
+      A.click();
+      var raw = $('backup-code').value;
+      if (!raw.trim()) { backupNote('הדביקו קודם קוד בתיבה.'); toast('הדביקו קודם קוד בתיבה'); return; }
+      var res = S.readCode(raw);
+      if (!res.ok) { backupNote(BACKUP_ERRORS[res.error] || BACKUP_ERRORS.data); return; }
+      backupNote('');
+      var cur = S.get(), n = res.state;
+      var who = n.player.name ? ' של ' + esc(n.player.name) : '';
+      modal({
+        emoji: '📥', title: 'לשחזר את ההתקדמות מהקוד?', dismissible: true,
+        body: 'ההתקדמות' + who + ' בקוד: ⭐ ' + n.progress.stars + ' · 🪙 ' + n.progress.coins + '.<br>' +
+              'היא תחליף את ההתקדמות במכשיר הזה (⭐ ' + cur.progress.stars + ' · 🪙 ' + cur.progress.coins + '). אי אפשר לבטל.<br>' +
+              'כדי לא לאבד אותה, אפשר ליצור ממנה קוד קודם.',
+        buttons: [
+          { text: 'ביטול', primary: false, fn: function () { } },
+          { text: 'כן, לשחזר', fn: function () {
+              S.restore(res.state); ui.parentUnlocked = false; adaptive = newAdaptive();
+              renderHeader(); go('home'); toast('ההתקדמות שוחזרה ✓');
+            } }
+        ]
+      });
+    });
+
+    /* מבקש מהדפדפן לא למחוק את ההתקדמות כשהמקום נגמר. ב-iOS זה מועיל רק חלקית. */
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { }
 
     on($('toggle-speech'), 'click', function () {
       var s = S.get();
@@ -1062,6 +1159,8 @@
   /* ---------- אתחול ---------- */
   function init() {
     S.load();
+    document.body.classList.toggle('test-mode', S.isTestMode());
+    $('testbar').hidden = !S.isTestMode();
     H.init({ confetti: confetti, audio: A, go: go, onTourEnd: function () { renderHeader(); } });
     wire();
     T.init({
