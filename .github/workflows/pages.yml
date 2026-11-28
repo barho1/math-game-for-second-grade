@@ -1,11 +1,12 @@
-# פריסת המשחק ל-GitHub Pages בכל דחיפה.
+# פריסת המשחק ל-GitHub Pages בכל דחיפה ל-main.
 # מפרסם רק את קבצי המשחק — לא את הבדיקות והתיעוד.
+# לפני הפריסה רצות בדיקות הלוגיקה (שניות): אם הן נכשלות, לא מפרסמים.
+# חבילת הדפדפן המלאה (tests.yml) צריכה לעבור לפני המיזוג ל-main, ולכן לא חוזרים עליה כאן.
 name: Deploy game to GitHub Pages
 
 on:
   push:
     branches:
-      - claude/math-game-grade-2-lmk6ut
       - main
   workflow_dispatch:
 
@@ -19,7 +20,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    name: Logic tests gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run logic tests
+        run: |
+          node tests/logic.js | tee logic.json
+          node -e "process.exit(JSON.parse(require('fs').readFileSync('logic.json','utf8')).failed ? 1 : 0)"
+
   deploy:
+    needs: verify
     runs-on: ubuntu-latest
     environment:
       name: github-pages
