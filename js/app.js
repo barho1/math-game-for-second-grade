@@ -189,7 +189,8 @@
         '<span class="world-info">' +
           '<span class="world-name">' + w.name + (wp.done ? ' ✔' : '') + '</span>' +
           '<span class="world-sub">' + (unlocked ? w.sub : 'צריך ' + w.need + ' כוכבים כדי לפתוח') + '</span>' +
-          '<span class="world-stars">⭐ ' + wp.stars + ' / ' + maxStars + '</span>' +
+          // dir=ltr: בדף RTL הסדר היה מתהפך ל"15 / 12" במקום "12 / 15"
+          '<span class="world-stars"><bdi dir="ltr">' + wp.stars + ' / ' + maxStars + ' ⭐</bdi></span>' +
           '<span class="world-progress"><i style="width:' + pct + '%"></i></span>' +
         '</span>' +
         (unlocked ? '' : '<span class="lock">🔒</span>');
@@ -204,12 +205,6 @@
       };
       wrap.appendChild(btn);
     });
-
-    var multNote = openStrands().filter(function (k) { return k !== 'core'; }).map(function (k) {
-      return ' · ' + Q.STRANDS[k].label + ': שלב <b>' + stageOf(k) + '</b>';
-    }).join('');
-    $('home-tip').innerHTML = 'רמה נוכחית: <b>' + LEVEL_NAMES[s.progress.level] + '</b>' + multNote + ' · ' +
-      (s.progress.missions ? 'כבר השלמת ' + s.progress.missions + ' משימות. ממשיכים!' : 'בחרו עולם ויוצאים לדרך!');
   }
 
   function chooseMissionType(w) {
@@ -279,9 +274,6 @@
   }
 
   /* ---------- נתיבים ורמות ---------- */
-  var LEVEL_NAMES = { 1: 'מתחילים', 2: 'מתקדמים', 3: 'אלופים', 4: 'סופר-אלופים', 5: 'אשפי חשבון',
-                      6: 'חוקרי חשבון', 7: 'מומחי חשבון', 8: 'מלכי החשבון' };
-
   /* הרמה (ליבה) או השלב (נתיב נושא) הנוכחיים של הילד/ה */
   function stageOf(strand) {
     var p = S.get().progress;

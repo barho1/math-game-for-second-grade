@@ -97,7 +97,6 @@ const ok = (id, d, c, x) => { if (!c) fails.push({ id, d, x: x || '' }); };
   p = await b.newPage({ colorScheme: 'dark' }); await H.skipHelp(p);
   await p.goto(H.URL); await p.waitForTimeout(800); await H.closeModal(p);
   const bodyBg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const cardBg = await p.evaluate(() => { const c = document.querySelector('.home-tip'); return c ? getComputedStyle(c).color : ''; });
   ok('443', 'מצב כהה אינו משנה את צבעי המשחק', /rgba?\(/.test(bodyBg) && bodyBg !== 'rgb(0, 0, 0)', bodyBg);
   const inputScheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   ok('443b', 'color-scheme מוגדר כדי שהשדות לא יתהפכו', inputScheme.includes('light'), inputScheme);
