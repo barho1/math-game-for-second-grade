@@ -21,9 +21,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # שינוי בקבצי המשחק בלי העלאת VERSION ב-sw.js משאיר מכשירים קיימים עם הקוד הישן
+      - name: Service Worker version guard
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node tests/check-sw-version.js
       - name: Run logic tests
         run: |
           node tests/logic.js | tee logic.json
