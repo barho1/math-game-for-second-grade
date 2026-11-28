@@ -129,6 +129,12 @@ const ok = (id, d, c, x) => { if (!c) fails.push({ id, d, x: x || '' }); };
   const bgs = await p.locator('.world').evaluateAll(els => els.map(e => e.style.background));
   ok('40', 'לכל עולם צבע ייחודי', new Set(bgs).size === 5);
   ok('41', 'מוצג מונה כוכבים לכל עולם', (await p.locator('.world-stars').count()) === 5);
+  ok('41b', 'מונה הכוכבים מוצג כ"הושגו / סך הכול" (לא הפוך)', await p.evaluate(() => {
+    const r = document.createRange(), el = document.querySelector('.world-stars bdi');
+    r.selectNodeContents(el); const t = el.textContent.match(/(\d+) \/ (\d+)/);
+    return !!t && +t[1] <= +t[2] && getComputedStyle(el).direction === 'ltr';
+  }));
+  ok('41c', 'אין שורת "רמה נוכחית" במסך הבית', (await p.locator('#home-tip').count()) === 0);
   ok('42', 'מוצג פס התקדמות לכל עולם', (await p.locator('.world-progress').count()) === 5);
   ok('43', 'מנעול על עולמות נעולים', (await p.locator('.world .lock').count()) === 4);
   const lockText = await p.locator('.world').nth(1).locator('.world-sub').textContent();
